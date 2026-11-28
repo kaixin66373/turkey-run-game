@@ -1,3 +1,9 @@
+// Gobble Run — this entry's game, not the starter's Turkey Dodge: a turkey escape runner.
+// The turkey flees the Thanksgiving dinner through three scenes — farmyard (0-400m), barn
+// (400-900m), kitchen (900-1400m) — to reach the forest and live. Three lives; a farmer
+// chase meter fills on every hit and drops when the turkey eats corn, slips past an
+// obstacle, or hides in a haystack. 14 obstacle types, WebAudio synth sound, zero
+// dependencies and zero network: plain canvas 2D in game/.
 // A working turkey-run-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -13,6 +19,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+import { readdirSync } from 'node:fs';
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +28,17 @@ import { buildDossier } from './vendor/makefun-game.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Gobble Run entrypoint checks: fail fast and name the missing piece instead of handing
+// the judge a half-empty dossier.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  throw new Error('Gobble Run entrypoint: missing game/index.html, the game cannot start');
+}
+const shotFiles = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((f) => /\.(png|jpe?g)$/i.test(f))
+  : [];
+if (shotFiles.length < 1 || shotFiles.length > 4) {
+  throw new Error(`Gobble Run entrypoint: screenshots/ must hold 1-4 PNG/JPG files, found ${shotFiles.length}`);
+}
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
